@@ -1,0 +1,31 @@
+name: Build VOLT_AUDIO.exe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar el proyecto
+        uses: actions/checkout@v4
+
+      - name: Preparar Python de compilación
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar PyInstaller
+        run: python -m pip install --upgrade pyinstaller
+
+      - name: Compilar ejecutable
+        run: python -m PyInstaller --clean --noconfirm --onefile --windowed --name VOLT_AUDIO VoltAudio.py
+
+      - name: Publicar VOLT_AUDIO.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: VOLT_AUDIO-Windows
+          path: dist/VOLT_AUDIO.exe
+          if-no-files-found: error
